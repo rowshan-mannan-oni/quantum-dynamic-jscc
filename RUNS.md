@@ -508,5 +508,6 @@ install the pinned `torch` from `requirements.txt` there.
 
 ---
 
-See [CHANGES.md](CHANGES.md) for what differs from the original code, and
+See [RUN_PLAN.md](RUN_PLAN.md) for *which* runs to do and in what order,
+[CHANGES.md](CHANGES.md) for what differs from the original code, and
 [Quantum_JSCC_Plan.md](Quantum_JSCC_Plan.md) for why the experiments are shaped this way.
