@@ -16,7 +16,7 @@ Written to `metrics.csv` in the run folder, one row per epoch:
                         stuck at the poles and the readout carries little.
     <site>_grad_norm    gradient norm on the circuit angles. Decaying towards 0
                         while the loss is still high is the barren-plateau
-                        signature that plan section 11 asks to be watched for.
+                        signature to watch for.
     <site>_grad_var     variance of those gradients across angles. Vanishing
                         variance is the sharper barren-plateau test - a circuit
                         can hold a healthy norm while every angle receives

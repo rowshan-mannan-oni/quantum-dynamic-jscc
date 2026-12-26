@@ -28,7 +28,7 @@ from quantum.layers import HybridVQC, VariationalCircuit     # noqa: F401
 def sandwich(opt, in_features, out_features):
     """The one construction every site so far reduces to.
 
-    Section 3 of the plan makes this inevitable rather than incidental: a circuit
+    The circuit interface makes this inevitable rather than incidental: a circuit
     takes one angle per qubit in and returns one expectation per qubit out, so
     every site is the same classical-quantum-classical sandwich and differs only
     in the widths on either side. Holding it fixed is the point of the

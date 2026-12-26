@@ -35,5 +35,7 @@ Thumbs.db
 # Papers / local reference material
 *.pdf
 
-# Local changelog, kept out of the repository
+# Local notes
 CHANGES.md
+RUN_PLAN.md
+Quantum_JSCC_Plan.md
