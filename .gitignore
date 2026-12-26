@@ -34,3 +34,6 @@ Thumbs.db
 
 # Papers / local reference material
 *.pdf
+
+# Local changelog, kept out of the repository
+CHANGES.md

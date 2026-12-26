@@ -80,8 +80,8 @@ All figures and their data are in [`results/`](results/).
 - Each arm is a single seed, and no parameter-matched classical control has been trained, so no
   difference can yet be attributed to the circuit itself.
 
-An earlier policy run collapsed to a constant rate and is excluded; [CHANGES.md](CHANGES.md)
-records the cause and the fix. The decoder site is implemented but has no results yet.
+An earlier policy run collapsed to a constant rate and is excluded: its angle
+encoder saturated, which normalising the circuit input fixed. The decoder site is implemented but has no results yet.
 
 ## Setup
 
@@ -232,9 +232,9 @@ out (evaluation must repeat the training flags, and `--num_workers` on Linux).
 
 ## What differs from the original
 
-[CHANGES.md](CHANGES.md) is a running summary of everything changed since the fork — the bug
-fixes, the added tooling, and the handful of behaviour changes worth knowing about before running
-anything.
+This fork adds the swappable quantum and matched-control modules, resumable and seeded training,
+best-checkpoint tracking, training diagnostics, and the figure and comparison scripts. It also fixes
+several bugs and updates the code to run on current PyTorch. The commit history has the details.
 
 ## Attribution
 
