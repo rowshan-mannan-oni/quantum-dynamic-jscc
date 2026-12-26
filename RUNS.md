@@ -210,10 +210,21 @@ python train_dyna.py --gpu_ids 0 --num_workers 4 \
 > Retrain rather than trying to load them. Watch `G_reward` in `loss_log.txt`: a value
 > that is constant to five decimals across batches means the policy has stopped adapting.
 
-### Site B — channel encoder projection ⬜ not yet implemented
+### Site B — channel encoder projection ✅ implemented
 
 Replaces `Conv3×3(256→16)`, whose output **is** the transmitted signal. The headline site.
-Classical 36,880 params · matched ~2,272 · quantum ~2,232. Circuit sees batch 8192.
+Classical 36,880 params · matched 2,272 · quantum 2,232. Circuit sees batch 8192.
+
+> **Both swapped arms are 1×1, the classical reference is 3×3.** The circuit consumes one
+> vector per position, so the 8×8 grid is folded into the batch and each position is mapped
+> independently — which gives up the neighbourhood the convolution sees. It applies equally
+> to the quantum and matched arms, so *that* comparison stays clean, but part of any gap
+> against the unmodified classical reference is the lost receptive field rather than the
+> circuit. Report it alongside the parameter count.
+
+> No SNR feature is fed to this site, unlike `policy`. The `Conv3×3` it replaces does not
+> receive one — the channel state arrives via `mod1`/`mod2` upstream — so adding it would
+> give the arm an input the original never had.
 
 ```bash
 python train_dyna.py --gpu_ids 0 --num_workers 4 \
@@ -225,10 +236,20 @@ python train_dyna.py --gpu_ids 0 --num_workers 4 \
 
 → `…_hard_mprojection-q8_s0/` ~3.4 h · `…_hard_qprojection-q8l2_s0/` ~6.7 h
 
-### Site C — decoder input ⬜ not yet implemented
+### Site C — decoder input ✅ implemented
 
 Replaces `netG.mask_conv`, `Conv3×3(16→256)`. The receive-side mirror of B; pair with B for a
-"quantum link".
+"quantum link". Classical 36,864 params · matched 2,512 · quantum 2,472. Note the sandwich is
+the other way round from site B — nearly all of the budget sits on the output side.
+
+> **Read C against B, not on its own.** B constricts the transmitted latent to rank 8 of 16;
+> C then expands 16→256 through another 8-measurement circuit, so the decoder's features are
+> rank 8 of 256. Those do **not** compound — composing two rank-8 maps is still rank 8 — so B
+> has already discarded exactly the dimensions C would. **C's marginal cost on top of B should
+> therefore be smaller than its cost alone**, and that asymmetry is the measurement worth
+> making here. What C *does* add is a second receptive-field loss: after AWGN the received
+> signal is rank-8 signal plus full-rank noise, and the classical `Conv3×3` can project onto
+> the signal subspace to suppress it, where the circuit has to learn that projection.
 
 ```bash
 python train_dyna.py --gpu_ids 0 --num_workers 4 \
@@ -239,7 +260,11 @@ python train_dyna.py --gpu_ids 0 --num_workers 4 \
     --lambda_reward 1.5e-3 --seed 0 --val_size 2000 --quantum_site projection,decoder
 ```
 
-→ `…_hard_qdecoder-q8l2_s0/` ~6.7 h · `…_hard_qprojection+decoder-q8l2_s0/` ~10 h
+→ `…_hard_qdecoder-q8l2_s0/` ~7.2 h · `…_hard_qprojection+decoder-q8l2_s0/` **~12.7 h**
+
+Measured on an RTX 4070 Laptop: 65 s/epoch for the decoder alone, **114 s/epoch for both
+ends**, against 30 s classical. The link is two circuits per forward pass, so it does not fit
+in one Kaggle session — plan on resuming.
 
 ### Site D — SNR modulation ⬜ not yet implemented
 
@@ -272,6 +297,12 @@ python train_dyna.py --gpu_ids 0 --num_workers 4 \
 ```bash
 python -c "import quantum; print(quantum.available_sites())"
 ```
+
+`python -m quantum.smoke_test` goes further: it builds **every** registered site through the
+same hook training uses, for all three arms, at the real batch and shapes, and checks that the
+output shape is unchanged, that gradients reach the circuit angles, and that the matched
+control is still within 10% of the quantum arm it controls for. A site that registers itself
+but is not covered there fails the run rather than going quietly untested.
 
 ---
 
@@ -310,6 +341,28 @@ optimised rather than generalisation.
 
 Best-tracking earns its keep on the quantum arms: a run does not necessarily end at its best point,
 and variational circuits can destabilise late in training.
+
+### `metrics.csv` — what the circuit was doing while it trained
+
+Written automatically beside the checkpoints, one row per epoch. `loss_log.txt` says *that* a
+run went wrong; this says *why*, and none of it survives into the checkpoint — gradients are
+gone the moment training ends.
+
+| Column | Reading it |
+|---|---|
+| `rate_entropy` | bits over the rates chosen. **0 means the policy stopped adapting** and the run is a fixed-rate codec. Max is log₂(`G_s`+1) = 2.32 |
+| `<net>_saturation` | fraction of the angle encoder with `\|tanh\| > 0.99`. The failure that collapsed the first policy run: 82% pinned at 20 dB |
+| `<net>_measure` | mean `\|⟨Z⟩\|`. Near 1 means the state sits at the poles and the readout carries little |
+| `<net>_grad_norm` | gradient norm on the circuit angles. Decaying toward 0 while the loss is still high is a barren plateau |
+| `<net>_grad_var` | variance of those gradients across angles. The sharper test — a circuit can hold a healthy norm while every angle gets the same uninformative push |
+
+Columns are per network (`ce` for a projection circuit, `g` for a decoder one, `p` for a
+policy one), so a `projection,decoder` run reports both ends separately and you can see which
+one moved. Training prints a warning at the end of any epoch where rate entropy collapses or
+gradient variance vanishes, so a doomed run does not need to be caught by reading the file.
+
+Diagnostics never touch the graph, the loss or any weight — hooks read forward activations,
+and gradients are read after the optimizer step. A run with them is the same run without.
 
 ### Save frequency
 
@@ -455,5 +508,6 @@ install the pinned `torch` from `requirements.txt` there.
 
 ---
 
-See [CHANGES.md](CHANGES.md) for what differs from the original code, and
+See [RUN_PLAN.md](RUN_PLAN.md) for *which* runs to do and in what order,
+[CHANGES.md](CHANGES.md) for what differs from the original code, and
 [Quantum_JSCC_Plan.md](Quantum_JSCC_Plan.md) for why the experiments are shaped this way.
