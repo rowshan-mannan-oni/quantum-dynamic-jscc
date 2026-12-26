@@ -23,7 +23,7 @@ The quantum variant replaces a selected classical module with a variational quan
 
 Progression:
 
-1. **Classical baseline** — fully trained reference under a fixed, logged protocol. *Pending: current results use a converted checkpoint instead.*
+1. **Classical baseline** — fully trained reference under a fixed, logged protocol. *Pending: current results use my earlier Kaggle-trained model instead.*
 2. **Quantum policy network (`netP`)** — feasibility milestone. Small and self-contained, it validates end-to-end autograd through the quantum block and its interaction with the Gumbel-softmax decision. *Trained.*
 3. **Quantum channel encoder (`netCE` projection)** — the site where the transmitted representation is formed, and the main research target. *Trained.*
 4. **Quantum decoder input (`netG`)** — alone, and paired with the projection so both ends of the link are circuits. *Implemented, not yet trained.*
@@ -73,8 +73,10 @@ All figures and their data are in [`results/`](results/).
 
 **Read these as indicative, not as a controlled comparison:**
 
-- The classical reference is a converted checkpoint with no recorded seed, validation split or
-  schedule. It has yet to be retrained under the shared protocol.
+- The classical reference is a model I trained earlier in a standalone Kaggle notebook and converted
+  to this repository's format. It used the same 400-epoch schedule, learning rates, batch size and
+  reward weight as the quantum runs, but a different seed (1234), no validation split and a separate
+  implementation of the code. It has yet to be retrained under the shared protocol.
 - The quantum arms differ from each other too: the policy run held out 2,000 training images and
   used 2 circuit layers; the projection run held out none and used 4.
 - Each arm is a single seed, and no parameter-matched classical control has been trained, so no

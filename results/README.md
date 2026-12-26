@@ -5,7 +5,7 @@ caveats are in the [main README](../README.md#preliminary-results).
 
 | Folder | Model |
 |---|---|
-| [`classical/`](classical/) | Classical reference (converted checkpoint) |
+| [`classical/`](classical/) | Classical reference, trained in a standalone Kaggle notebook and converted |
 | [`quantum_policy/`](quantum_policy/) | Quantum policy network, 8 qubits, 2 layers |
 | [`quantum_projection/`](quantum_projection/) | Quantum channel-encoder projection, 8 qubits, 4 layers |
 | [`quantum_policy_collapsed/`](quantum_policy_collapsed/) | Earlier policy run that collapsed to a constant rate. Kept for reference; superseded by `quantum_policy/` |

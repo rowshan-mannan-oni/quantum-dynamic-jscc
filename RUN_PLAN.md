@@ -20,8 +20,10 @@ Last revised 2026-08-02.
 
 ### The one thing blocking everything
 
-`Checkpoints/C16_L2_1.0_re_0.0015_hard/` is a **converted Kaggle checkpoint**: no `opt.txt`, no
-seed, no `--val_size`, unknown schedule. Every quantum arm is `--seed 0 --val_size 2000`, so
+`Checkpoints/C16_L2_1.0_re_0.0015_hard/` is a **converted Kaggle checkpoint** with no `opt.txt`.
+The notebook that trained it records the same 400-epoch schedule, learning rates, batch size and
+reward weight as this plan, but seed 1234, no validation split and a separate implementation of the
+code. The invariants below are `--seed 0 --val_size 2000`, so
 §5's "identical dataset, splits, data order and seeds" does not hold against it. Every
 comparison made so far, including site A's, is indicative rather than like-for-like.
 
