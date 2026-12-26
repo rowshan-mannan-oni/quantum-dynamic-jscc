@@ -10,6 +10,12 @@ Detail lives in the commit messages; this is the map.
 
 ## Quantum work
 
+### 2026-12-26 — README reports the first results
+
+| | |
+|---|---|
+| 📄 | **`README.md` gains a preliminary results section** for the quantum policy (site A) and quantum projection (site B) against the classical reference, with the protocol gaps that keep it from being a controlled comparison. Status and research plan updated to match. |
+
 ### 2026-08-02 — `metrics.csv`: what the circuit was doing while it trained
 
 | | |

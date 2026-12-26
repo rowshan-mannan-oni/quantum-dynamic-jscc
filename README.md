@@ -4,7 +4,7 @@ Hybrid classical–quantum deep Joint Source-Channel Coding (JSCC) for wireless 
 
 This repository extends the Dynamic JSCC architecture of Yang & Kim with a **quantum variant**, implemented using [TorchQuantum](https://github.com/mit-han-lab/torchquantum), and provides a controlled comparison between the classical and quantum versions.
 
-> **Status: work in progress.** The classical baseline is set up and reproducible. The quantum variant is under active development; no comparative results are published yet.
+> **Status: work in progress.** First results are in for two quantum arms, the policy network and the channel-encoder projection: see [Preliminary results](#preliminary-results). A like-for-like comparison still needs a classical reference retrained under the same protocol, and matched controls.
 
 ## Background
 
@@ -21,15 +21,57 @@ The base model performs deep JSCC over an AWGN channel with **adaptive rate cont
 
 The quantum variant replaces a selected classical module with a variational quantum circuit (`tq.QuantumModule`), following a hybrid pattern: `Linear (→ n_qubits) → angle encoding → variational circuit → measurement → Linear`.
 
-Planned progression:
+Progression:
 
-1. **Classical baseline** — fully trained reference under a fixed, logged protocol.
-2. **Quantum policy network (`netP`)** — feasibility milestone. Small and self-contained, it validates end-to-end autograd through the quantum block and its interaction with the Gumbel-softmax decision.
-3. **Quantum channel encoder (`netCE`)** — the site where the transmitted representation is formed, and the main research target.
+1. **Classical baseline** — fully trained reference under a fixed, logged protocol. *Pending: current results use a converted checkpoint instead.*
+2. **Quantum policy network (`netP`)** — feasibility milestone. Small and self-contained, it validates end-to-end autograd through the quantum block and its interaction with the Gumbel-softmax decision. *Trained.*
+3. **Quantum channel encoder (`netCE` projection)** — the site where the transmitted representation is formed, and the main research target. *Trained.*
+4. **Quantum decoder input (`netG`)** — alone, and paired with the projection so both ends of the link are circuits. *Implemented, not yet trained.*
 
 ### Comparison methodology
 
-The goal is a **fair, controlled comparison**, not a claim of quantum advantage. Both arms are trained under an *identical* protocol — same data splits, channel model, SNR range, optimizer, epochs, batch size, and random seeds — with the quantum/classical block as the only difference. Parameter counts are matched where possible. Absolute numbers may differ from the original paper due to protocol differences; the contribution is the **relative** comparison, plus parameter-efficiency and convergence analysis.
+The goal is a **fair, controlled comparison**, not a claim of quantum advantage. The target is to train every arm under an *identical* protocol — same data splits, channel model, SNR range, optimizer, epochs, batch size, and random seeds — with the quantum/classical block as the only difference. Parameter counts are matched where possible. Absolute numbers may differ from the original paper due to protocol differences; the contribution is the **relative** comparison, plus parameter-efficiency and convergence analysis.
+
+## Preliminary results
+
+Two quantum arms have been trained for the full 400 epochs (CIFAR-10, `hard` selection,
+`--lambda_reward 1.5e-3`, `--seed 0`, 8 qubits). CPP is the average transmission rate, lower is
+cheaper; PSNR is in dB, higher is better.
+
+| Arm | Replaced module | Parameters in that module (classical → quantum) | Circuit layers |
+|---|---|---|---|
+| Quantum policy | `netP` gate | 21,253 → 2,141 | 2 |
+| Quantum projection | `netCE.projection` | 36,880 → 2,264 | 4 |
+
+| SNR (dB) | Classical CPP | Classical PSNR | Policy CPP | Policy PSNR | Projection CPP | Projection PSNR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0.492 | 24.40 | 0.437 | 24.06 | 0.434 | 22.74 |
+| 4 | 0.450 | 26.97 | 0.422 | 26.80 | 0.404 | 24.50 |
+| 8 | 0.358 | 28.49 | 0.366 | 28.51 | 0.315 | 25.52 |
+| 12 | 0.290 | 29.49 | 0.299 | 29.50 | 0.255 | 26.32 |
+| 16 | 0.261 | 30.38 | 0.264 | 30.30 | 0.250 | 26.89 |
+| 20 | 0.254 | 30.96 | 0.256 | 30.82 | 0.250 | 27.15 |
+
+- **Quantum policy: close to the classical model.** It still adapts its rate to the channel, and
+  PSNR stays within about 0.05 dB from 6 to 14 dB SNR. The largest gap, 0.34 dB at 0 dB SNR, comes
+  with an 11% lower rate.
+- **Quantum projection: clearly behind.** The PSNR gap grows from 1.7 dB at 0 dB SNR to 3.8 dB at
+  20 dB. Part of the low-SNR gap is its lower rate; with both models pinned to CPP 0.4375 the gap is
+  0.5 dB at 0 dB SNR and 3.6 dB at 20 dB. A gap that widens with SNR is what the 8-measurement
+  bottleneck (at most 8 of 16 latent dimensions) would predict, but the swap also replaces a 3×3
+  convolution with a per-position map, and these runs cannot separate the two effects.
+
+**Read these as indicative, not as a controlled comparison:**
+
+- The classical reference is a converted checkpoint with no recorded seed, validation split or
+  schedule. It has yet to be retrained under the shared protocol.
+- The quantum arms differ from each other too: the policy run held out 2,000 training images and
+  used 2 circuit layers; the projection run held out none and used 4.
+- Each arm is a single seed, and no parameter-matched classical control has been trained, so no
+  difference can yet be attributed to the circuit itself.
+
+An earlier policy run collapsed to a constant rate and is excluded; [CHANGES.md](CHANGES.md)
+records the cause and the fix. The decoder site is implemented but has no results yet.
 
 ## Setup
 
