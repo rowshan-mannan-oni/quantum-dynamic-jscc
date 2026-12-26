@@ -10,6 +10,12 @@ Detail lives in the commit messages; this is the map.
 
 ## Quantum work
 
+### 2026-12-26 — Result figures are in the repository
+
+| | |
+|---|---|
+| 📄 | **`results/` holds the figures and CSVs for each trained model**, one folder per arm with an index. `README.md` shows the two comparison plots. `figures/` stays ignored as the scratch output of `make_figures.py`. |
+
 ### 2026-12-26 — README reports the first results
 
 | | |

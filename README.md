@@ -52,6 +52,16 @@ cheaper; PSNR is in dB, higher is better.
 | 16 | 0.261 | 30.38 | 0.264 | 30.30 | 0.250 | 26.89 |
 | 20 | 0.254 | 30.96 | 0.256 | 30.82 | 0.250 | 27.15 |
 
+**Quantum policy against the classical reference**
+
+![Rate and PSNR against SNR for the classical and quantum policy models](results/quantum_policy/comparison_rate_psnr.png)
+
+**Quantum projection against the classical reference**
+
+![Rate and PSNR against SNR for the classical and quantum projection models](results/quantum_projection/comparison_rate_psnr.png)
+
+All figures and their data are in [`results/`](results/).
+
 - **Quantum policy: close to the classical model.** It still adapts its rate to the channel, and
   PSNR stays within about 0.05 dB from 6 to 14 dB SNR. The largest gap, 0.34 dB at 0 dB SNR, comes
   with an 11% lower rate.
